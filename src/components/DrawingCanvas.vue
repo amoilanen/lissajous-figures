@@ -41,7 +41,9 @@ function getContext(ref: Ref<HTMLCanvasElement| undefined>): CanvasRenderingCont
 
 onMounted(() => {
   setCtx(getContext(trailRef), getContext(bobRef));
-  setRequestAnimationFrame(requestAnimationFrame);
+  // Bind to window: requestAnimationFrame requires `this === window`. Storing it
+  // on a reactive object loses that binding and makes Chrome throw "Illegal invocation".
+  setRequestAnimationFrame(requestAnimationFrame.bind(window));
 })
 
 function setCtx(trailCtx: DrawingContext | null, bobCtx: DrawingContext | null) {
