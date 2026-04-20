@@ -72,7 +72,8 @@ Save to `{@artifacts_path}/plan.md`.
 
 The steps below replace the generic "Implementation" placeholder. Execute them in order — later steps (E2E, deployment) depend on earlier ones (responsive layout, dev hooks).
 
-### [ ] Step: Finish state-management and model unit tests
+### [x] Step: Finish state-management and model unit tests
+<!-- chat-id: 51d2dd8e-660b-4eab-8b39-8fd1de60393f -->
 
 Spec reference: §2.1.
 
