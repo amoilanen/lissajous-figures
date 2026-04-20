@@ -1,6 +1,14 @@
 # lissajous-figures
 Visualization of Lissajous figures https://en.wikipedia.org/wiki/Lissajous_curve, simulation of two dimensional harmonic motion
 
+## Live demo
+
+https://amoilanen.github.io/lissajous-figures/
+
+## Deployment
+
+The app is deployed to GitHub Pages by [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Every push to `main` triggers a build (with `GITHUB_PAGES=true` so Vite uses the `/lissajous-figures/` base path) and redeploys the site. The workflow can also be re-run manually via the Actions tab. The repository's Pages source must be set to "GitHub Actions" (Settings → Pages → Build and deployment → Source).
+
 ## Testing
 
 - `npm run test:unit` — run the Vitest unit suite in watch mode.
