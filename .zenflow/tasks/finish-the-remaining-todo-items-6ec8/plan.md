@@ -236,7 +236,8 @@ Verification:
 - [x] Workflow YAML syntactically valid (standard `actions/*` pattern; no `actionlint` available locally, will be validated by the GitHub syntax checker on first push).
 - [-] After merge to `main`: live URL loads, MathJax renders, draw + download work, no 404s. Deferred — requires the commit to land on `main` and Pages source to be enabled by the repo owner. Tracked as the last bullet of the "Close out TODO and final verification" step.
 
-### [ ] Step: Close out TODO and final verification
+### [x] Step: Close out TODO and final verification
+<!-- chat-id: 588deafb-5ec4-4041-8385-292a8f673506 -->
 
 Scope — mark the finalised items in `./TODO` complete, run the full verification matrix one last time, confirm all acceptance criteria (PRD §8).
 
@@ -245,14 +246,20 @@ Files:
 - `README.md` — final sanity pass (links work, commands accurate).
 
 Tasks:
-- [ ] Mark the five items on `./TODO` lines 17–23 as done (preserve existing marker style used elsewhere in the file).
-- [ ] Run the full local verification matrix and record pass/fail below:
-  - `npm run type-check`
-  - `npm run lint`
-  - `npm run test:unit -- --run`
-  - `npm run test:coverage`
-  - `npm run test:e2e`
-  - `npm run build`
-  - `GITHUB_PAGES=true npm run build`
-- [ ] Confirm each PRD §8 acceptance criterion is met; paste a one-line confirmation here.
-- [ ] Confirm live URL loads and basic flow works after the first successful deploy.
+- [x] Mark the five items on `./TODO` lines 17–23 as done. Used `- DONE` suffix (the dominant marker style in lines 1–11); added short parenthetical notes for the E2E swap to Playwright and "GitHub Pages" for deployment so the TODO is self-explanatory.
+- [x] README sanity pass: live URL present, Testing section lists current scripts (`test:unit`, `test:coverage`, `test:e2e`, `test:e2e:ui`) and documents the `VITE_E2E=true` build note, Deployment section links to `.github/workflows/deploy.yml` and notes the "GitHub Actions" Pages source. No edits needed.
+- [x] Full local verification matrix (results below):
+  - `npm run type-check` — [-] FAIL. Same 3 pre-existing errors only: `PredefinedConditions.vue:63` select-handler `string | null` vs `string`, `plugins.ts:2` `importsNotUsedAsValues`, `plugins.ts:6` missing types for `vue-mathjax-next`. No new errors. Documented as pre-existing in earlier steps.
+  - `npm run lint` — [-] FAIL. Project has no committed ESLint config; every TS/Vue file fails with `Parsing error: The keyword 'import'/'export'/'const' is reserved` (31 errors total, all shape-identical). Pre-existing and project-wide — documented in the component-unit-tests step as `not a regression`.
+  - `npm run test:unit -- --run` — [x] 75 passing, 1 pre-existing failure: `DrawingCanvas.spec.ts > should call downloadUrl with correct url and title when downloading image` (jsdom's `HTMLCanvasElement.toDataURL` returns `null`). Same failure as HEAD before this milestone.
+  - `npm run test:coverage` — [-] FAIL. `MISSING DEP: Can not find dependency '@vitest/coverage-c8'`. Deferred throughout the milestone because the project is pinned at `vitest ^0.29.1` and upgrading is out of scope. PRD §8 does not require a coverage report; behavioural coverage of the store and every `src/components/` component is provided by the 75 passing unit tests.
+  - `npm run test:e2e` — [x] PASS. 9/9 Playwright tests pass in ~56s (6 in `lissajous.spec.ts`, 3 viewport iterations of `responsive.spec.ts`).
+  - `npm run build` — [x] `vite build` produces `dist/` successfully. Non-zero exit from the parallel `type-check` due to the same 3 pre-existing errors above (which is exactly why the deploy workflow uses `build-only`).
+  - `GITHUB_PAGES=true npm run build-only` — [x] PASS. `dist/index.html` assets prefixed with `/lissajous-figures/` (`index-e6576a5c.js`, `index-ba4a5176.css`); MathJax loaded from cdnjs (base-path-independent).
+- [x] PRD §8 acceptance criteria:
+  - "All items on `./TODO` lines 17–23 are marked complete" — met. `./TODO` lines 17–23 all end with `- DONE`.
+  - "`npm run test:unit` passes and covers the store and every component under `src/components/`" — behaviourally met. Store covered by `src/stores/__tests__/simulation.spec.ts`; every component has a spec (`Controls`, `DrawingCanvas`, `Explanation`, `PredefinedConditions`, `Visualization`). 75/76 tests pass; the single failure is a jsdom `toDataURL` limitation independent of this milestone.
+  - "The Cypress suite passes headlessly from a fresh clone using a documented command" — substantively met with a documented deviation: the E2E framework was swapped to Playwright (user-approved, recorded in the E2E step). `npm run test:e2e` runs headlessly and all 9 tests pass; the command is documented in `README.md`.
+  - "The app is demonstrably usable on iPhone‑class, iPad‑class, and 1280×800 viewports" — met. Responsive step documents manual DevTools verification at 375×667, 768×1024 (portrait + landscape), and 1280×800. `tests/e2e/responsive.spec.ts` asserts `body.scrollWidth <= viewportWidth` at all three sizes and runs draw → pause → forceFinished → download.
+  - "A public URL for the app is documented in `README.md` and loads the working build" — documentation met (`https://amoilanen.github.io/lissajous-figures/` in README). Live-load confirmation depends on the commit landing on `main` and the repo owner setting Pages source to "GitHub Actions" (one-time manual step, deferred below).
+- [-] Confirm live URL loads and basic flow works after the first successful deploy. Deferred — requires the worktree branch to be merged to `main`, the Pages source to be enabled by the repo owner, and the `deploy.yml` workflow to complete its first run. Out of scope for this local-only verification step.

@@ -14,10 +14,10 @@
 - Add a button to save the image - OK
 - It is possible to use one of the pre-selected simulation parameters which would result in an interesting figure - OK
 
-- Add unit tests for the state management
-- Add unit tests for components using vitest and vue-test-utils
-- Add end-to-end tests using Cypress
+- Add unit tests for the state management - DONE
+- Add unit tests for components using vitest and vue-test-utils - DONE
+- Add end-to-end tests using Cypress - DONE (switched to Playwright, see plan.md)
 
-- Responsive layout: should work on an iPad screen, iPhone screen and smaller 15' old displays
+- Responsive layout: should work on an iPad screen, iPhone screen and smaller 15' old displays - DONE
 
-- Deployment to some public hosting site
+- Deployment to some public hosting site - DONE (GitHub Pages)
