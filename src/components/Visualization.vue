@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { reactive, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { storeToRefs } from 'pinia'
 
 import type { VisualizationId } from '@/utils/VisualizationId'
@@ -13,18 +13,40 @@ const simulationStore = useSimulationStore()
 const { markDrawingAsFinished } = simulationStore
 const { conditions, conditionsInput, isDrawing, timeSpeed, activeVisualization, drawingState, isFinished } = storeToRefs(simulationStore)
 
-const props = defineProps({
-  width: {
-    type: Number,
-    required: true
-  },
-  height: {
-    type: Number,
-    required: true
+const MAX_CANVAS_SIZE_PX = 600
+
+const containerRef = ref<HTMLElement>()
+const canvasRef = ref<typeof DrawingCanvas>()
+const canvasSize = ref(MAX_CANVAS_SIZE_PX)
+let resizeObserver: ResizeObserver | null = null
+
+function updateCanvasSize(containerWidth: number, containerHeight: number) {
+  const available = Math.min(
+    containerWidth || MAX_CANVAS_SIZE_PX,
+    containerHeight || MAX_CANVAS_SIZE_PX,
+    MAX_CANVAS_SIZE_PX
+  )
+  canvasSize.value = Math.max(1, Math.floor(available))
+}
+
+onMounted(() => {
+  const el = containerRef.value
+  if (!el || typeof ResizeObserver === 'undefined') {
+    return
   }
+  resizeObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const { width, height } = entry.contentRect
+      updateCanvasSize(width, height)
+    }
+  })
+  resizeObserver.observe(el)
 })
 
-const canvasRef = ref<typeof DrawingCanvas>()
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  resizeObserver = null
+})
 
 function sleep(time: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, time));
@@ -100,7 +122,7 @@ async function drawNextPositions(canvas: typeof DrawingCanvas, initialConditions
 
 async function drawNextPosition(canvas: typeof DrawingCanvas, initialConditions: InitialConditions) {
   let currentTime = state.timeTicks / state.timeTicksInTimeUnit
-  const amplitude = props.width / 2 - CANVAS_PADDING_PX
+  const amplitude = canvasSize.value / 2 - CANVAS_PADDING_PX
   let x = amplitude * Math.cos(initialConditions.x.frequency * currentTime + initialConditions.x.phase)
   let y = amplitude * Math.cos(initialConditions.y.frequency * currentTime + initialConditions.y.phase)
   return canvas.drawBodyPosition(x, y)
@@ -147,12 +169,20 @@ defineExpose({
 </script>
 
 <template>
-  <v-container class="canvas">
-    <v-row cols="12">
-      <DrawingCanvas ref="canvasRef" :width="width" :height="height" data-test="canvas"></DrawingCanvas>
-    </v-row>
-    <v-row v-if="isFinished">
-      <v-btn icon="mdi-download" size="small" data-test="downloadButton" @click="downloadImage"></v-btn>
-    </v-row>
-  </v-container>
+  <div ref="containerRef" class="canvas-container">
+    <v-container class="canvas">
+      <v-row cols="12">
+        <DrawingCanvas ref="canvasRef" :width="canvasSize" :height="canvasSize" data-test="canvas"></DrawingCanvas>
+      </v-row>
+      <v-row v-if="isFinished">
+        <v-btn icon="mdi-download" size="small" data-test="downloadButton" @click="downloadImage"></v-btn>
+      </v-row>
+    </v-container>
+  </div>
 </template>
+
+<style scoped>
+  .canvas-container {
+    width: 100%;
+  }
+</style>

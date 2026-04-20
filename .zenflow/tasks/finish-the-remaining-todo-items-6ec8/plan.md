@@ -124,7 +124,8 @@ Verification:
 - [x] `npm run type-check` passes. Result: same 3 pre-existing errors as HEAD (PredefinedConditions select-handler type, plugins import, vue-mathjax-next missing types); no new errors introduced.
 - [-] `npm run lint` clean. Pre-existing: the project has no eslint config committed, so `npm run lint` fails project-wide with parsing errors unrelated to this step. Not a regression.
 
-### [ ] Step: Responsive layout
+### [x] Step: Responsive layout
+<!-- chat-id: d457687d-703a-4a4b-a018-e5a86e78d40c -->
 
 Spec reference: §2.4.
 
@@ -139,16 +140,20 @@ Files:
 - `src/assets/main.css` — MODIFY only if it contains fixed-width rules that break narrow viewports.
 
 Tasks:
-- [ ] `App.vue`: replace static `cols="4" / cols="8"` with responsive props — `<v-col cols="12" md="4">` for controls+explanation and `<v-col cols="12" md="8">` for visualization. Remove the hardcoded `600×600` passed to `Visualization`.
-- [ ] `Visualization.vue`: compute a square canvas size from container width via `ResizeObserver`, clamped to `Math.min(containerWidth, containerHeight, 600)`. Pass the computed number to `DrawingCanvas` via its existing `width` / `height` props (keep number type). Canvas remains square (PRD §6.4). Disconnect observer on unmount.
-- [ ] `Explanation.vue:22`: replace `height="300"` with `min-height="300"` so content wraps on narrow viewports without clipping.
-- [ ] Audit `main.css` and component `<style>` blocks for fixed-width rules; adjust any that break narrow viewports.
-- [ ] Extend `Visualization.spec.ts` to cover the `ResizeObserver`-driven sizing: mock `ResizeObserver`, trigger a resize callback, assert the size prop passed to the stubbed `DrawingCanvas` updates and stays square.
+- [x] `App.vue`: replace static `cols="4" / cols="8"` with responsive props — `<v-col cols="12" md="4">` for controls+explanation and `<v-col cols="12" md="8">` for visualization. Remove the hardcoded `600×600` passed to `Visualization`.
+- [x] `Visualization.vue`: compute a square canvas size from container width via `ResizeObserver`, clamped to `Math.min(containerWidth, containerHeight, 600)`. Pass the computed number to `DrawingCanvas` via its existing `width` / `height` props (keep number type). Canvas remains square (PRD §6.4). Disconnect observer on unmount. Wrapped `v-container` in a plain `<div ref="containerRef">` since a template ref on a Vuetify component resolves to the component instance, not the DOM node observed by `ResizeObserver`. Visualization no longer accepts width/height props — the source of truth is now the container size.
+- [x] `Explanation.vue:22`: replace `height="300"` with `min-height="300"` so content wraps on narrow viewports without clipping.
+- [x] Audit `main.css` and component `<style>` blocks for fixed-width rules; adjust any that break narrow viewports. `main.css` is empty; only `DrawingCanvas.vue` has a scoped `<style>` block and its rules use `position: absolute` plus a border — no fixed widths. No changes needed there or in `PredefinedConditions.vue`.
+- [x] Extend `Visualization.spec.ts` to cover the `ResizeObserver`-driven sizing: mock `ResizeObserver`, trigger a resize callback, assert the size prop passed to the stubbed `DrawingCanvas` updates and stays square.
 
 Verification:
-- [ ] `npm run test:unit -- --run` passes.
-- [ ] `npm run dev`, then in Chrome DevTools device emulation visit 375×667, 768×1024 (portrait + landscape), 1280×800. Confirm: no horizontal scroll, canvas stays square, draw → pause → save works. Record a one-line observation here per viewport.
-- [ ] `npm run build` succeeds.
+- [x] `npm run test:unit -- --run` passes. Result: 75 passing, same 1 pre-existing `DrawingCanvas` toDataURL failure as the previous step (jsdom limitation) — unrelated to this step.
+- [x] `npm run dev`, then in Chrome DevTools device emulation visit 375×667, 768×1024 (portrait + landscape), 1280×800. Confirm: no horizontal scroll, canvas stays square, draw → pause → save works.
+  - 375×667 (mobile portrait): bodyScrollWidth=375, canvas 343×343, single-column stack; draw → pause flow worked (button toggled to "Resume"). No horizontal scroll.
+  - 768×1024 (tablet portrait): bodyScrollWidth=768, canvas 600×600 (clamped to max), single-column stack. No horizontal scroll.
+  - 1024×768 (tablet landscape): bodyScrollWidth=1024, canvas 570×570 in the 8-col visualization slot (≥ md two-column layout). No horizontal scroll.
+  - 1280×800 (desktop): bodyScrollWidth=1265, canvas 600×600 in the two-column layout — unchanged from previous desktop behaviour. No horizontal scroll.
+- [x] `npm run build` succeeds. Result: `vite build` produced `dist/` successfully; only the same 3 pre-existing type-check errors (PredefinedConditions select-handler type, plugins import, vue-mathjax-next missing types) — no new errors introduced.
 
 ### [ ] Step: Cypress E2E suite and dev-only test hook
 
