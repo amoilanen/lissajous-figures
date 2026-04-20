@@ -3,7 +3,7 @@ import type { Mock } from 'vitest'
 
 import { initVueMathjax, initVuetify } from '@/plugins'
 
-import { useSimulationStore, DrawingState } from '@/stores/simulation'
+import { useSimulationStore, DrawingState, defaultInitialConditionsInput } from '@/stores/simulation'
 import { FrequencyAndPhase, InitialConditions } from '@/models/InitialConditions'
 
 import { createTestingPinia } from '@pinia/testing'
@@ -21,11 +21,11 @@ describe('Visualization', () => {
   class MockDrawingCanvas {
     operations: Array<string>
     template: string
-    methods: { 
+    methods: {
       clear: () => void,
       drawBodyPosition: (x: number, y: number, color: string, size: number) => void,
       hideBob: () => void,
-      downloadImage: () => void
+      downloadImage: (title: string) => void
     }
     constructor() {
         this.operations = [];
@@ -41,8 +41,8 @@ describe('Visualization', () => {
           hideBob() {
             self.operations.push('hideBob');
           },
-          downloadImage() {
-            self.operations.push('downloadImage');
+          downloadImage(title: string) {
+            self.operations.push(`downloadImage(${title})`);
           }
         }
     }
@@ -96,6 +96,22 @@ describe('Visualization', () => {
 
     let downloadButton = wrapper.find('.v-btn[data-test=downloadButton]');
     expect(downloadButton.exists()).toBe(true);
+  });
+
+  it('clicking the download button calls downloadImage with the formatted title', async () => {
+    const simulationStore = useSimulationStore()
+    simulationStore.$patch({ drawingState: DrawingState.Finished })
+    await wrapper.vm.$nextTick()
+
+    mockDrawingCanvas.operations = []
+
+    const downloadButton = wrapper.find('.v-btn[data-test=downloadButton]')
+    expect(downloadButton.exists()).toBe(true)
+    await downloadButton.trigger('click')
+
+    const { x, y } = defaultInitialConditionsInput
+    const expectedTitle = `lissajous-curve-${x.phase}-${y.phase}-${x.frequency}-${y.frequency}.png`
+    expect(mockDrawingCanvas.operations).toContain(`downloadImage(${expectedTitle})`)
   });
 
   it('calls methods on the canvas after drawing has started', () => {

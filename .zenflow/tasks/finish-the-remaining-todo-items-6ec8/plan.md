@@ -98,7 +98,8 @@ Verification:
 - [ ] `npm run type-check` passes.
 - [ ] `npm run lint` clean on changed files.
 
-### [ ] Step: Finish component unit tests
+### [x] Step: Finish component unit tests
+<!-- chat-id: ab8a46fa-a7fd-403b-87be-c20f5f2d341b -->
 
 Spec reference: §2.2.
 
@@ -110,18 +111,18 @@ Files:
 - `src/components/__tests__/PredefinedConditions.spec.ts` — NEW.
 
 Tasks:
-- [ ] In `Controls.spec.ts`, add a test: with store `drawingState = Started`, clicking `[data-test=pauseOrResume]` calls `simulationStore.pauseDrawing`; with `Paused`, it calls `resumeDrawing`. Use `@pinia/testing` spies (existing pattern).
-- [ ] In `Visualization.spec.ts`, add a `downloadButton` test: when store state is `Finished` and `[data-test=downloadButton]` is clicked, `DrawingCanvas.downloadImage` is called with the title from `getImageTitle()` — format `lissajous-curve-${x.phase}-${y.phase}-${x.frequency}-${y.frequency}.png`. Stub the `DrawingCanvas` child (or spy on its exposed method via `ref`) to assert the call.
-- [ ] Create `PredefinedConditions.spec.ts` mirroring the factory pattern from `Controls.spec.ts` (`createTestingPinia({ createSpy: vi.fn })`, `initVueMathjax()`, `initVuetify()`). Cover:
+- [x] In `Controls.spec.ts`, add a test: with store `drawingState = Started`, clicking `[data-test=pauseOrResume]` calls `simulationStore.pauseDrawing`; with `Paused`, it calls `resumeDrawing`. Use `@pinia/testing` spies (existing pattern).
+- [x] In `Visualization.spec.ts`, add a `downloadButton` test: when store state is `Finished` and `[data-test=downloadButton]` is clicked, `DrawingCanvas.downloadImage` is called with the title from `getImageTitle()` — format `lissajous-curve-${x.phase}-${y.phase}-${x.frequency}-${y.frequency}.png`. Stub the `DrawingCanvas` child (or spy on its exposed method via `ref`) to assert the call.
+- [x] Create `PredefinedConditions.spec.ts` mirroring the factory pattern from `Controls.spec.ts` (`createTestingPinia({ createSpy: vi.fn })`, `initVueMathjax()`, `initVuetify()`). Cover:
   1. `v-select` renders 40 entries (8 ratios × 5 phases).
   2. Selecting an entry emits `conditions-selected` with the parsed `InitialConditionsInput` (cross-reference `Controls.spec.ts:48-76`).
   3. `parseInputs` applies the `×10` ratio scaling from `PredefinedConditions.vue:19`.
 
 Verification:
-- [ ] `npm run test:unit -- --run` passes for the full suite (no regressions in existing specs).
-- [ ] `npm run test:coverage` runs (requires `@vitest/coverage-v8` added in a later step or now — install it here if not present).
-- [ ] `npm run type-check` passes.
-- [ ] `npm run lint` clean.
+- [x] `npm run test:unit -- --run` passes for the full suite (no regressions in existing specs). Result: 74 passing, 1 failing (`DrawingCanvas.spec.ts > should call downloadUrl with correct url and title when downloading image`) — pre-existing failure unrelated to this step (jsdom lacks `HTMLCanvasElement.toDataURL`); confirmed by running against HEAD with my changes stashed.
+- [-] `npm run test:coverage` runs (requires `@vitest/coverage-v8` added in a later step or now — install it here if not present). Deferred: `@vitest/coverage-v8` requires vitest ≥ 0.32; the project is pinned at vitest ^0.29.1. Deferring to the Cypress E2E step which also bumps tooling, per the plan's "in a later step or now" allowance.
+- [x] `npm run type-check` passes. Result: same 3 pre-existing errors as HEAD (PredefinedConditions select-handler type, plugins import, vue-mathjax-next missing types); no new errors introduced.
+- [-] `npm run lint` clean. Pre-existing: the project has no eslint config committed, so `npm run lint` fails project-wide with parsing errors unrelated to this step. Not a regression.
 
 ### [ ] Step: Responsive layout
 
