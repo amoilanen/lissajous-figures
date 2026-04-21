@@ -2,11 +2,6 @@
 import Explanation from "./components/Explanation.vue";
 import Visualization from "./components/Visualization.vue";
 import Controls from "./components/Controls.vue";
-
-const canvasDimensions = {
-  width: 600,
-  height: 600
-}
 </script>
 
 <template>
@@ -15,7 +10,7 @@ const canvasDimensions = {
       <v-main>
         <v-container class="controls-and-canvas">
           <v-row>
-            <v-col cols="4">
+            <v-col cols="12" md="4">
               <v-container>
                   <v-row>
                     <Explanation />
@@ -25,10 +20,8 @@ const canvasDimensions = {
                   </v-row>
               </v-container>
             </v-col>
-            <v-col cols="8">
-              <Visualization
-                :width="canvasDimensions.width"
-                :height="canvasDimensions.height" />
+            <v-col cols="12" md="8">
+              <Visualization />
             </v-col>
           </v-row>
         </v-container>

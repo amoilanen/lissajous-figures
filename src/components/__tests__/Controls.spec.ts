@@ -131,6 +131,32 @@ describe('Controls', () => {
     expect(pauseResumeButton.text()).toBe('Resume')
   });
 
+  it('clicking pauseOrResume dispatches pauseDrawing when drawing is Started', async () => {
+    const simulationStore = useSimulationStore()
+    simulationStore.$patch({ drawingState: DrawingState.Started })
+
+    await wrapper.vm.$nextTick()
+
+    const pauseResumeButton = wrapper.find('.v-btn[data-test=pauseOrResume]')
+    await pauseResumeButton.trigger('click')
+
+    expect(simulationStore.pauseDrawing).toHaveBeenCalledTimes(1)
+    expect(simulationStore.resumeDrawing).not.toHaveBeenCalled()
+  });
+
+  it('clicking pauseOrResume dispatches resumeDrawing when drawing is Paused', async () => {
+    const simulationStore = useSimulationStore()
+    simulationStore.$patch({ drawingState: DrawingState.Paused })
+
+    await wrapper.vm.$nextTick()
+
+    const pauseResumeButton = wrapper.find('.v-btn[data-test=pauseOrResume]')
+    await pauseResumeButton.trigger('click')
+
+    expect(simulationStore.resumeDrawing).toHaveBeenCalledTimes(1)
+    expect(simulationStore.pauseDrawing).not.toHaveBeenCalled()
+  });
+
   class InputFieldFixture {
     constructor(public fieldName: string, public stateAccessor: (input: InitialConditionsInput) => string) { }
   }

@@ -19,7 +19,7 @@
   <v-card
      class="mx-auto"
      width="100%"
-     height="300"
+     min-height="300"
      prepend-icon="mdi-atom"
    >
      <template v-slot:title>
